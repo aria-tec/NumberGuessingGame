@@ -68,7 +68,8 @@ def play_round(score_manager: HighScoreManager) -> None:
                     result.elapsed_time
                 )
                 if new_att:
-                    print(f"🏆 NEW HIGH SCORE! Fewest attempts for {difficulty.display_name}: {result.attempts_used} attempts!")
+                    att_word = "attempt" if result.attempts_used == 1 else "attempts"
+                    print(f"🏆 NEW HIGH SCORE! Fewest attempts for {difficulty.display_name}: {result.attempts_used} {att_word}!")
                 elif new_time:
                     print(f"⚡ NEW SPEED RECORD for {difficulty.display_name}: {result.elapsed_time:.2f} seconds!")
                 break

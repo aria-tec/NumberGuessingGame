@@ -301,7 +301,7 @@ class TestMainIntegration(unittest.TestCase):
                         output = fake_out.getvalue()
                         self.assertIn("WELCOME TO THE NUMBER GUESSING GAME", output)
                         self.assertIn("Great! You have selected the Easy difficulty level (10 chances).", output)
-                        self.assertIn("Congratulations! You guessed the correct number in 1 attempts.", output)
+                        self.assertIn("Congratulations! You guessed the correct number in 1 attempt.", output)
                         self.assertIn("HIGH SCORES LEADERBOARD", output)
                         self.assertIn("Easy         | 1", output)
                         self.assertIn("Thanks for playing Number Guessing Game! Goodbye!", output)

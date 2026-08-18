@@ -152,9 +152,10 @@ class GameSession:
         if number == self.target_number:
             self._won = True
             self._end_time = time.time()
+            att_word = "attempt" if self.attempts_used == 1 else "attempts"
             return GuessResult(
                 status=GuessStatus.CORRECT,
-                message=f"Congratulations! You guessed the correct number in {self.attempts_used} attempts.",
+                message=f"Congratulations! You guessed the correct number in {self.attempts_used} {att_word}.",
                 attempts_used=self.attempts_used,
                 attempts_left=self.attempts_left,
                 elapsed_time=self.get_elapsed_time(),

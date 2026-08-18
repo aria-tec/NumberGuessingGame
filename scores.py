@@ -33,11 +33,18 @@ class HighScoreManager:
             return self._get_default_structure()
 
     def save_scores(self, scores: Dict[str, Dict[str, Any]]) -> bool:
+        temp_file = f"{self.filepath}.tmp"
         try:
-            with open(self.filepath, "w", encoding="utf-8") as f:
+            with open(temp_file, "w", encoding="utf-8") as f:
                 json.dump(scores, f, indent=2)
+            os.replace(temp_file, self.filepath)
             return True
         except OSError:
+            if os.path.exists(temp_file):
+                try:
+                    os.remove(temp_file)
+                except OSError:
+                    pass
             return False
 
     def record_score(self, difficulty: str, attempts: int, elapsed_time: float) -> Tuple[bool, bool]:
