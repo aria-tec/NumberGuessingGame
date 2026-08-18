@@ -77,3 +77,73 @@ class GameSession:
         if self._end_time is not None:
             return round(self._end_time - self._start_time, 2)
         return round(time.time() - self._start_time, 2)
+
+    def guess(self, number: int) -> GuessResult:
+        if self.is_over():
+            return GuessResult(
+                status=GuessStatus.GAME_OVER,
+                message=f"Game is already over. Secret number was {self.target_number}.",
+                attempts_used=self.attempts_used,
+                attempts_left=self.attempts_left,
+                elapsed_time=self.get_elapsed_time(),
+            )
+
+        if number < 1 or number > 100:
+            return GuessResult(
+                status=GuessStatus.INVALID_RANGE,
+                message="Invalid guess! Number must be between 1 and 100.",
+                attempts_used=self.attempts_used,
+                attempts_left=self.attempts_left,
+                elapsed_time=self.get_elapsed_time(),
+            )
+
+        if number in self.guess_history:
+            return GuessResult(
+                status=GuessStatus.ALREADY_GUESSED,
+                message=f"You already guessed {number}! Try a different number.",
+                attempts_used=self.attempts_used,
+                attempts_left=self.attempts_left,
+                elapsed_time=self.get_elapsed_time(),
+            )
+
+        self.guess_history.append(number)
+        self.attempts_used += 1
+
+        if number == self.target_number:
+            self._won = True
+            self._end_time = time.time()
+            return GuessResult(
+                status=GuessStatus.CORRECT,
+                message=f"Congratulations! You guessed the correct number in {self.attempts_used} attempts.",
+                attempts_used=self.attempts_used,
+                attempts_left=self.attempts_left,
+                elapsed_time=self.get_elapsed_time(),
+            )
+
+        if self.attempts_left == 0:
+            self._end_time = time.time()
+            return GuessResult(
+                status=GuessStatus.GAME_OVER,
+                message=f"Game Over! You ran out of chances. The secret number was {self.target_number}.",
+                attempts_used=self.attempts_used,
+                attempts_left=0,
+                elapsed_time=self.get_elapsed_time(),
+            )
+
+        if number > self.target_number:
+            return GuessResult(
+                status=GuessStatus.TOO_HIGH,
+                message=f"Incorrect! The number is less than {number}.",
+                attempts_used=self.attempts_used,
+                attempts_left=self.attempts_left,
+                elapsed_time=self.get_elapsed_time(),
+            )
+        else:
+            return GuessResult(
+                status=GuessStatus.TOO_LOW,
+                message=f"Incorrect! The number is greater than {number}.",
+                attempts_used=self.attempts_used,
+                attempts_left=self.attempts_left,
+                elapsed_time=self.get_elapsed_time(),
+            )
+

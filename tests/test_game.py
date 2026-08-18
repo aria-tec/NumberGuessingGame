@@ -72,5 +72,72 @@ class TestGameModelsAndInit(unittest.TestCase):
         self.assertIsInstance(elapsed, float)
         self.assertGreater(elapsed, 0)
 
+
+class TestGameSessionGuess(unittest.TestCase):
+    def test_guess_too_high_and_too_low(self):
+        session = GameSession(Difficulty.MEDIUM, target_number=50)
+        res1 = session.guess(75)
+        self.assertEqual(res1.status, GuessStatus.TOO_HIGH)
+        self.assertEqual(session.attempts_used, 1)
+        self.assertEqual(session.attempts_left, 4)
+        self.assertIn("less than 75", res1.message)
+
+        res2 = session.guess(25)
+        self.assertEqual(res2.status, GuessStatus.TOO_LOW)
+        self.assertEqual(session.attempts_used, 2)
+        self.assertEqual(session.attempts_left, 3)
+        self.assertIn("greater than 25", res2.message)
+
+    def test_guess_correct(self):
+        session = GameSession(Difficulty.MEDIUM, target_number=50)
+        res = session.guess(50)
+        self.assertEqual(res.status, GuessStatus.CORRECT)
+        self.assertTrue(session.is_won())
+        self.assertTrue(session.is_over())
+        self.assertEqual(session.attempts_used, 1)
+        self.assertIn("Congratulations!", res.message)
+
+    def test_guess_out_of_range(self):
+        session = GameSession(Difficulty.MEDIUM, target_number=50)
+        res = session.guess(150)
+        self.assertEqual(res.status, GuessStatus.INVALID_RANGE)
+        self.assertEqual(session.attempts_used, 0)
+        self.assertEqual(session.attempts_left, 5)
+
+        res_low = session.guess(0)
+        self.assertEqual(res_low.status, GuessStatus.INVALID_RANGE)
+        self.assertEqual(session.attempts_used, 0)
+        self.assertEqual(session.attempts_left, 5)
+
+    def test_guess_already_guessed(self):
+        session = GameSession(Difficulty.MEDIUM, target_number=50)
+        session.guess(25)
+        res = session.guess(25)
+        self.assertEqual(res.status, GuessStatus.ALREADY_GUESSED)
+        self.assertEqual(session.attempts_used, 1)
+        self.assertEqual(session.attempts_left, 4)
+
+    def test_game_over_on_exhaustion(self):
+        session = GameSession(Difficulty.HARD, target_number=50)  # 3 attempts
+        session.guess(10)
+        session.guess(20)
+        res3 = session.guess(30)
+        self.assertEqual(res3.status, GuessStatus.GAME_OVER)
+        self.assertFalse(session.is_won())
+        self.assertTrue(session.is_over())
+        self.assertEqual(session.attempts_left, 0)
+
+    def test_guess_after_game_over(self):
+        session = GameSession(Difficulty.HARD, target_number=50)
+        session.guess(10)
+        session.guess(20)
+        session.guess(30)
+        self.assertTrue(session.is_over())
+        res = session.guess(40)
+        self.assertEqual(res.status, GuessStatus.GAME_OVER)
+        self.assertIn("already over", res.message)
+
+
 if __name__ == "__main__":
     unittest.main()
+
