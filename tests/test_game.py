@@ -1,6 +1,6 @@
 import unittest
 import time
-from game import Difficulty, GuessStatus, GuessResult, GameSession
+from game import Difficulty, GuessStatus, GuessResult, GameSession, HintManager
 
 class TestGameModelsAndInit(unittest.TestCase):
     def test_difficulty_properties(self):
@@ -138,6 +138,57 @@ class TestGameSessionGuess(unittest.TestCase):
         self.assertIn("already over", res.message)
 
 
+
+class TestHintSystem(unittest.TestCase):
+    def test_hint_generation_progression(self):
+        session = GameSession(Difficulty.EASY, target_number=36)
+        hint1 = session.get_hint()
+        self.assertIn("EVEN", hint1)
+
+        hint2 = session.get_hint()
+        # 36 is divisible by 2, 3, 4, 6, 9, 12, 18
+        self.assertTrue("multiple of" in hint2 or "divisible by" in hint2)
+
+        hint3 = session.get_hint()
+        # Range clue
+        self.assertIn("between", hint3)
+
+        hint4 = session.get_hint()
+        # Digit sum of 36 is 9
+        self.assertIn("sum of the digits is 9", hint4)
+
+    def test_hint_odd_and_prime(self):
+        session = GameSession(Difficulty.EASY, target_number=17)
+        hint1 = session.get_hint()
+        self.assertIn("ODD", hint1)
+        hint2 = session.get_hint()
+        self.assertIn("prime number", hint2)
+
+    def test_hint_manager_is_prime(self):
+        self.assertFalse(HintManager.is_prime(0))
+        self.assertFalse(HintManager.is_prime(1))
+        self.assertTrue(HintManager.is_prime(2))
+        self.assertTrue(HintManager.is_prime(3))
+        self.assertFalse(HintManager.is_prime(4))
+        self.assertTrue(HintManager.is_prime(29))
+        self.assertFalse(HintManager.is_prime(100))
+
+    def test_hint_clamped_range(self):
+        # Target 5: low bound clamped to 1, high bound 15
+        hint_low = HintManager.get_hint(5, step=2)
+        self.assertIn("between 1 and 15", hint_low)
+
+        # Target 95: low bound 85, high bound clamped to 100
+        hint_high = HintManager.get_hint(95, step=2)
+        self.assertIn("between 85 and 100", hint_high)
+
+    def test_hint_divisible_by_2_fallback(self):
+        # 26: not prime (2*13), not divisible by 10,9,8,7,6,5,4,3 -> fallback "divisible by 2"
+        hint = HintManager.get_hint(26, step=1)
+        self.assertIn("divisible by 2", hint)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

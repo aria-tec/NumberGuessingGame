@@ -53,12 +53,45 @@ class GuessResult:
     elapsed_time: float
 
 
+class HintManager:
+    @staticmethod
+    def is_prime(n: int) -> bool:
+        if n < 2:
+            return False
+        for i in range(2, int(n ** 0.5) + 1):
+            if n % i == 0:
+                return False
+        return True
+
+    @classmethod
+    def get_hint(cls, target: int, step: int) -> str:
+        if step == 0:
+            parity = "EVEN" if target % 2 == 0 else "ODD"
+            return f"💡 [Hint 1/4] The number is {parity}."
+        elif step == 1:
+            if cls.is_prime(target):
+                return "💡 [Hint 2/4] The number is a prime number."
+            # Find largest non-trivial divisor among 10, 9, 8, 7, 6, 5, 4, 3
+            for factor in [10, 9, 8, 7, 6, 5, 4, 3]:
+                if target % factor == 0:
+                    return f"💡 [Hint 2/4] The number is a multiple of {factor}."
+            return "💡 [Hint 2/4] The number is divisible by 2."
+        elif step == 2:
+            low = max(1, target - 10)
+            high = min(100, target + 10)
+            return f"💡 [Hint 3/4] The number is between {low} and {high}."
+        else:
+            digit_sum = sum(int(d) for d in str(target))
+            return f"💡 [Hint 4/4] The sum of the digits is {digit_sum}."
+
+
 class GameSession:
     def __init__(self, difficulty: Difficulty, target_number: Optional[int] = None):
         self.difficulty = difficulty
         self.target_number = target_number if target_number is not None else random.randint(1, 100)
         self.attempts_used = 0
         self.guess_history: List[int] = []
+        self._hint_count = 0
         self._won = False
         self._start_time = time.time()
         self._end_time: Optional[float] = None
@@ -77,6 +110,11 @@ class GameSession:
         if self._end_time is not None:
             return round(self._end_time - self._start_time, 2)
         return round(time.time() - self._start_time, 2)
+
+    def get_hint(self) -> str:
+        hint = HintManager.get_hint(self.target_number, self._hint_count)
+        self._hint_count += 1
+        return hint
 
     def guess(self, number: int) -> GuessResult:
         if self.is_over():
