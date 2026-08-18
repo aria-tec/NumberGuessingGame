@@ -1,0 +1,79 @@
+from enum import Enum
+from dataclasses import dataclass
+from typing import Optional, List
+import random
+import time
+
+class Difficulty(Enum):
+    EASY = ("Easy", 10)
+    MEDIUM = ("Medium", 5)
+    HARD = ("Hard", 3)
+
+    def __init__(self, display_name: str, attempts: int):
+        self._display_name = display_name
+        self._attempts = attempts
+
+    @property
+    def display_name(self) -> str:
+        return self._display_name
+
+    @property
+    def attempts(self) -> int:
+        return self._attempts
+
+    @classmethod
+    def from_choice(cls, choice: str) -> Optional['Difficulty']:
+        cleaned = choice.strip().lower()
+        mapping = {
+            "1": cls.EASY,
+            "easy": cls.EASY,
+            "2": cls.MEDIUM,
+            "medium": cls.MEDIUM,
+            "3": cls.HARD,
+            "hard": cls.HARD,
+        }
+        return mapping.get(cleaned)
+
+
+class GuessStatus(Enum):
+    CORRECT = "correct"
+    TOO_HIGH = "too_high"
+    TOO_LOW = "too_low"
+    ALREADY_GUESSED = "already_guessed"
+    INVALID_RANGE = "invalid_range"
+    GAME_OVER = "game_over"
+
+
+@dataclass
+class GuessResult:
+    status: GuessStatus
+    message: str
+    attempts_used: int
+    attempts_left: int
+    elapsed_time: float
+
+
+class GameSession:
+    def __init__(self, difficulty: Difficulty, target_number: Optional[int] = None):
+        self.difficulty = difficulty
+        self.target_number = target_number if target_number is not None else random.randint(1, 100)
+        self.attempts_used = 0
+        self.guess_history: List[int] = []
+        self._won = False
+        self._start_time = time.time()
+        self._end_time: Optional[float] = None
+
+    @property
+    def attempts_left(self) -> int:
+        return max(0, self.difficulty.attempts - self.attempts_used)
+
+    def is_won(self) -> bool:
+        return self._won
+
+    def is_over(self) -> bool:
+        return self._won or self.attempts_left == 0
+
+    def get_elapsed_time(self) -> float:
+        if self._end_time is not None:
+            return round(self._end_time - self._start_time, 2)
+        return round(time.time() - self._start_time, 2)
