@@ -1,6 +1,8 @@
 # 🎯 Number Guessing Game
 
-A polished, feature-packed command-line Number Guessing Game implemented in pure Python 3 using only the standard library. Based on the [roadmap.sh Number Guessing Game project specification](https://roadmap.sh/projects/number-guessing-game).
+A polished, feature-packed command-line Number Guessing Game implemented in pure Python 3 using only the standard library.
+
+> **Project Reference:** https://roadmap.sh/projects/number-guessing-game
 
 ---
 
