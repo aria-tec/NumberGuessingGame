@@ -187,6 +187,17 @@ class TestHintSystem(unittest.TestCase):
         hint = HintManager.get_hint(26, step=1)
         self.assertIn("divisible by 2", hint)
 
+    def test_hint_target_one(self):
+        # Target 1: neither prime nor composite
+        hint1 = HintManager.get_hint(1, step=0)
+        self.assertIn("ODD", hint1)
+        hint2 = HintManager.get_hint(1, step=1)
+        self.assertIn("neither prime nor composite", hint2)
+        hint3 = HintManager.get_hint(1, step=2)
+        self.assertIn("between 1 and 11", hint3)
+        hint4 = HintManager.get_hint(1, step=3)
+        self.assertIn("sum of the digits is 1", hint4)
+
 
 if __name__ == "__main__":
     unittest.main()

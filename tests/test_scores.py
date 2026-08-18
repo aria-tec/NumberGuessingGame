@@ -68,5 +68,25 @@ class TestHighScoreManager(unittest.TestCase):
         self.assertIn("Easy", scores)
         self.assertIsNone(scores["Easy"]["fewest_attempts"])
 
+    def test_non_dict_json_recovery(self):
+        # When JSON is valid JSON but not a dictionary (e.g. a list or integer)
+        with open(self.filepath, "w", encoding="utf-8") as f:
+            json.dump(["not", "a", "dict"], f)
+        scores = self.manager.load_scores()
+        self.assertIn("Easy", scores)
+        self.assertIsNone(scores["Easy"]["fewest_attempts"])
+
+    def test_malformed_entries_recovery(self):
+        # When JSON is a dict but an entry is invalid (e.g., string instead of dict)
+        with open(self.filepath, "w", encoding="utf-8") as f:
+            json.dump({"Easy": "invalid_structure", "Medium": None}, f)
+        scores = self.manager.load_scores()
+        self.assertIn("Easy", scores)
+        self.assertIsInstance(scores["Easy"], dict)
+        self.assertIsNone(scores["Easy"]["fewest_attempts"])
+        self.assertIn("Medium", scores)
+        self.assertIsInstance(scores["Medium"], dict)
+
+
 if __name__ == "__main__":
     unittest.main()

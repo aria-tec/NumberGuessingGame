@@ -22,9 +22,11 @@ class HighScoreManager:
         try:
             with open(self.filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
+                if not isinstance(data, dict):
+                    return self._get_default_structure()
                 defaults = self._get_default_structure()
                 for diff in defaults:
-                    if diff not in data:
+                    if diff not in data or not isinstance(data[diff], dict):
                         data[diff] = defaults[diff]
                 return data
         except (json.JSONDecodeError, OSError):

@@ -69,6 +69,8 @@ class HintManager:
             parity = "EVEN" if target % 2 == 0 else "ODD"
             return f"💡 [Hint 1/4] The number is {parity}."
         elif step == 1:
+            if target == 1:
+                return "💡 [Hint 2/4] The number is 1 (neither prime nor composite)."
             if cls.is_prime(target):
                 return "💡 [Hint 2/4] The number is a prime number."
             # Find largest non-trivial divisor among 10, 9, 8, 7, 6, 5, 4, 3
